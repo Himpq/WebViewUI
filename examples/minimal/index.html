@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebViewUI Minimal</title>
+  <style>
+    :root {
+      --titlebar-h: var(--nc-titlebar-h, 36px);
+      color-scheme: dark;
+      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      background: #101214;
+      color: #f3f5f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #101214;
+    }
+
+    main {
+      min-height: calc(100vh - var(--titlebar-h));
+      padding: calc(var(--titlebar-h) + 32px) 32px 32px;
+      display: grid;
+      place-items: center;
+    }
+
+    .panel {
+      width: min(620px, 100%);
+      border: 1px solid #2a3036;
+      border-radius: 8px;
+      background: #171a1f;
+      padding: 24px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      font-weight: 650;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0 0 20px;
+      color: #b8c0ca;
+      line-height: 1.65;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input {
+      min-width: 240px;
+      flex: 1 1 240px;
+      height: 38px;
+      border: 1px solid #323943;
+      border-radius: 6px;
+      background: #0f1115;
+      color: #f3f5f7;
+      padding: 0 12px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #5b8def;
+    }
+
+    button {
+      height: 38px;
+      border: 1px solid #4068b4;
+      border-radius: 6px;
+      background: #315da8;
+      color: #ffffff;
+      padding: 0 14px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #3769be;
+    }
+
+    #result {
+      margin-top: 18px;
+      min-height: 44px;
+      border-radius: 6px;
+      background: #0f1115;
+      border: 1px solid #2a3036;
+      padding: 12px;
+      color: #d6dbe2;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="panel" aria-labelledby="title">
+      <h1 id="title">WebViewUI Minimal</h1>
+      <p>这是一个最小示例，用来确认 PyWebView 桥接、自绘标题栏和窗口控制 API 可以正常工作。</p>
+      <div class="row">
+        <input id="text" value="Hello from WebView" aria-label="Echo text">
+        <button id="send" type="button">调用 Python</button>
+      </div>
+      <pre id="result">等待 pywebviewready...</pre>
+    </section>
+  </main>
+
+  <script>
+    const result = document.getElementById("result");
+    const text = document.getElementById("text");
+    const send = document.getElementById("send");
+
+    function api() {
+      return window.pywebview && window.pywebview.api ? window.pywebview.api : null;
+    }
+
+    function call(name, ...args) {
+      const bridge = api();
+      if (!bridge || !bridge[name]) {
+        return Promise.reject(new Error("pywebview bridge not ready: " + name));
+      }
+      return bridge[name](...args);
+    }
+
+    function show(value) {
+      result.textContent = JSON.stringify(value, null, 2);
+    }
+
+    window.addEventListener("pywebviewready", async () => {
+      try {
+        show(await call("get_startup_state"));
+      } catch (error) {
+        show({ success: false, message: String(error) });
+      }
+    });
+
+    send.addEventListener("click", async () => {
+      try {
+        show(await call("echo", text.value));
+      } catch (error) {
+        show({ success: false, message: String(error) });
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "webviewui"
+version = "0.1.0"
+description = "Reusable PyWebView desktop window shell with custom titlebar and window APIs."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "GPL-3.0-only" }
+authors = [
+  { name = "Himpq" }
+]
+keywords = ["pywebview", "webview2", "desktop", "window", "titlebar"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: Microsoft :: Windows",
+  "Topic :: Software Development :: User Interfaces",
+  "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+]
+dependencies = [
+  "pywebview>=5.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/Himpq/WebViewUI"
+Repository = "https://github.com/Himpq/WebViewUI"
+Issues = "https://github.com/Himpq/WebViewUI/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["WebViewUI*"]
